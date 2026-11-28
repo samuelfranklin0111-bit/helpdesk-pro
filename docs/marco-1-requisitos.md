@@ -54,7 +54,7 @@ O questionário foi respondido por pessoas que pedem suporte, ou seja, solicitan
 
 | Técnica | Situação |
 |---|---|
-| Questionário online (Google Forms), 10 perguntas, anônimo | Aplicado com 4 respostas. Datas de aplicação: [A PREENCHER] |
+| Questionário online (Google Forms), 10 perguntas, anônimo | Aplicado com 4 respostas. Datas de aplicação:[30/10/2026] |
 | Personas, construídas a partir das respostas do questionário | Seção 2 |
 
 ### 3.2 Resultados do questionário (4 respostas)
