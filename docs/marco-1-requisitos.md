@@ -145,7 +145,24 @@ Responsável pela administração do sistema. Precisa gerenciar os usuários, co
 
 As metas representam critérios definidos para o projeto. Seu cumprimento deve ser avaliado com base nas evidências de testes disponíveis, não sendo considerado automaticamente comprovado apenas pela implementação.
 
-## 6. Regras de negócio
+## 6. Matriz de qualidade — ISO/IEC 25010
+
+A matriz utiliza características do modelo ISO/IEC 25010 para relacionar a qualidade esperada do HelpDesk Pro a critérios mensuráveis.
+
+| Característica | Critério de qualidade | Meta definida | Evidência disponível |
+|---|---|---|---|
+| Adequação funcional | Funcionalidades principais implementadas conforme os requisitos | RF01 a RF10 contemplados | Testes unitários, integração e fluxos E2E |
+| Eficiência de desempenho | Tempo de resposta da aplicação | 95% das respostas abaixo de 500 ms com 20 usuários simultâneos | K6 executado com 5 usuários virtuais; meta de 20 não comprovada |
+| Segurança | Proteção de senhas | 100% das senhas armazenadas com hash | Testes de hash, salt e verificação de senha |
+| Segurança | Controle de acesso | Impedir acessos sem autenticação ou perfil autorizado | Testes de visibilidade e regras de acesso |
+| Confiabilidade | Persistência dos dados | 100% dos chamados preservados após reinicialização | Meta definida; evidência específica de reinicialização não registrada nesta documentação |
+| Usabilidade | Adaptação da interface | Larguras de 360 a 1920 pixels, sem rolagem horizontal indevida | Meta definida; validação completa não registrada nesta documentação |
+| Manutenibilidade | Organização e análise do código | ESLint sem erros ou avisos | Execução do lint aprovada |
+| Compatibilidade | Execução em ambiente web | Aplicação executável em navegador moderno | Fluxos E2E executados com Playwright |
+
+A matriz estabelece metas e relaciona as evidências existentes. Os critérios sem evidência específica permanecem como metas a validar, não como resultados comprovados.
+
+## 7. Regras de negócio
 
 | Código | Regra |
 |---|---|
@@ -166,9 +183,9 @@ As metas representam critérios definidos para o projeto. Seu cumprimento deve s
 | RN15 | O e-mail deve ser único. A senha deve possuir entre 8 e 64 caracteres, contendo letras e números. |
 | RN16 | Comentários devem possuir entre 1 e 500 caracteres e só podem ser registrados em chamados não concluídos por usuários autorizados. |
 
-## 7. Priorização do backlog — MoSCoW
+## 8. Priorização do backlog — MoSCoW
 
-### 7.1 Must Have — Obrigatórios
+### 8.1 Must Have — Obrigatórios
 
 - RF01 — Cadastro de usuários.
 - RF02 — Autenticação.
@@ -180,18 +197,18 @@ As metas representam critérios definidos para o projeto. Seu cumprimento deve s
 - RF09 — Histórico.
 - RF10 — Dashboard.
 
-### 7.2 Should Have — Importantes
+### 8.2 Should Have — Importantes
 
 - RF04 — Administração de usuários e alteração de perfis.
 
-### 7.3 Could Have — Desejáveis
+### 8.3 Could Have — Desejáveis
 
 - Notificações dentro do sistema.
 - Status adicional para indicar que o chamado aguarda o solicitante.
 - Busca textual de chamados.
 - Paginação de resultados.
 
-### 7.4 Won't Have — Fora do escopo atual
+### 8.4 Won't Have — Fora do escopo atual
 
 - Notificações por e-mail ou mensagens externas.
 - Reabertura de chamados concluídos.
@@ -204,7 +221,7 @@ As metas representam critérios definidos para o projeto. Seu cumprimento deve s
 
 O backlog define a priorização do escopo. A entrega de cada funcionalidade deve ser demonstrada e validada no sistema.
 
-## 8. Histórias de usuário e cenários BDD
+## 9. Histórias de usuário e cenários BDD
 
 As histórias de usuário estão documentadas em `docs/historias-de-usuario.md`.
 
@@ -220,9 +237,102 @@ As histórias contemplam:
 
 Os arquivos `.feature` documentam o comportamento esperado do sistema. Eles não devem ser confundidos com testes automatizados executados pelo Cucumber, pois essa integração não está configurada no projeto.
 
-## 9. Testes e qualidade de software
+## 10. Casos de teste — EP e BVA
 
-### 9.1 Testes unitários e de integração
+Foram definidas técnicas de particionamento de equivalência (EP — Equivalence Partitioning) e análise de valor-limite (BVA — Boundary Value Analysis) para os campos principais do sistema.
+
+O particionamento de equivalência divide as entradas em grupos que devem apresentar comportamento semelhante. A análise de valor-limite verifica especialmente os valores mínimos, máximos e os valores imediatamente fora dos limites permitidos.
+
+Os casos abaixo documentam os critérios de teste. Eles não devem ser confundidos com resultados de execução automatizada individual desses casos.
+
+### 10.1 Título do chamado
+
+Regra: entre 1 e 100 caracteres.
+
+| ID | Técnica | Entrada | Resultado esperado |
+|---|---|---|---|
+| EP01 | EP válida | Texto com 50 caracteres | Aceitar |
+| EP02 | EP inválida | Campo vazio | Rejeitar |
+| BVA01 | BVA | 0 caracteres | Rejeitar |
+| BVA02 | BVA | 1 caractere | Aceitar |
+| BVA03 | BVA | 100 caracteres | Aceitar |
+| BVA04 | BVA | 101 caracteres | Rejeitar |
+
+### 10.2 Descrição do chamado
+
+Regra: entre 10 e 1000 caracteres.
+
+| ID | Técnica | Entrada | Resultado esperado |
+|---|---|---|---|
+| EP03 | EP válida | Texto com 100 caracteres | Aceitar |
+| EP04 | EP inválida | Texto com 5 caracteres | Rejeitar |
+| BVA05 | BVA | 9 caracteres | Rejeitar |
+| BVA06 | BVA | 10 caracteres | Aceitar |
+| BVA07 | BVA | 1000 caracteres | Aceitar |
+| BVA08 | BVA | 1001 caracteres | Rejeitar |
+
+### 10.3 Solução do chamado
+
+Regra: entre 10 e 1000 caracteres.
+
+| ID | Técnica | Entrada | Resultado esperado |
+|---|---|---|---|
+| EP05 | EP válida | Texto com 100 caracteres | Aceitar |
+| EP06 | EP inválida | Texto com 5 caracteres | Rejeitar |
+| BVA09 | BVA | 9 caracteres | Rejeitar |
+| BVA10 | BVA | 10 caracteres | Aceitar |
+| BVA11 | BVA | 1000 caracteres | Aceitar |
+| BVA12 | BVA | 1001 caracteres | Rejeitar |
+
+### 10.4 Comentários
+
+Regra: entre 1 e 500 caracteres.
+
+| ID | Técnica | Entrada | Resultado esperado |
+|---|---|---|---|
+| EP07 | EP válida | Texto com 100 caracteres | Aceitar |
+| EP08 | EP inválida | Campo vazio | Rejeitar |
+| BVA13 | BVA | 0 caracteres | Rejeitar |
+| BVA14 | BVA | 1 caractere | Aceitar |
+| BVA15 | BVA | 500 caracteres | Aceitar |
+| BVA16 | BVA | 501 caracteres | Rejeitar |
+
+### 10.5 Senha
+
+Regra: entre 8 e 64 caracteres, contendo pelo menos uma letra e um número.
+
+| ID | Técnica | Entrada | Resultado esperado |
+|---|---|---|---|
+| EP09 | EP válida | `senha1234` | Aceitar |
+| EP10 | EP inválida | `senhasenha` | Rejeitar por ausência de número |
+| EP11 | EP inválida | `12345678` | Rejeitar por ausência de letra |
+| BVA17 | BVA | 7 caracteres, com letra e número | Rejeitar |
+| BVA18 | BVA | 8 caracteres, com letra e número | Aceitar |
+| BVA19 | BVA | 64 caracteres, com letra e número | Aceitar |
+| BVA20 | BVA | 65 caracteres, com letra e número | Rejeitar |
+
+### 10.6 Prioridade e categoria
+
+São campos com valores enumerados, testados por particionamento de equivalência.
+
+| ID | Campo | Entrada | Resultado esperado |
+|---|---|---|---|
+| EP12 | Prioridade | Baixa | Aceitar |
+| EP13 | Prioridade | Média | Aceitar |
+| EP14 | Prioridade | Alta | Aceitar |
+| EP15 | Prioridade | Urgente | Rejeitar |
+| EP16 | Categoria | Hardware | Aceitar |
+| EP17 | Categoria | Software | Aceitar |
+| EP18 | Categoria | Rede | Aceitar |
+| EP19 | Categoria | Acesso e conta | Aceitar |
+| EP20 | Categoria | Outros | Aceitar |
+| EP21 | Categoria | Categoria inexistente | Rejeitar |
+
+**Observação:** os casos EP/BVA acima constituem a especificação dos testes de limite e equivalência. A existência desses casos documentados não significa que todos tenham sido executados individualmente como testes automatizados.
+
+## 11. Testes e qualidade de software
+
+### 11.1 Testes unitários e de integração
 
 Foram utilizados Vitest e Supertest para verificar o comportamento dos serviços e a integração dos componentes da aplicação.
 
@@ -232,7 +342,7 @@ Resultados registrados:
 - Testes de integração: 163 aprovados.
 - Total: 402 testes aprovados.
 
-### 9.2 Cobertura de código
+### 11.2 Cobertura de código
 
 A cobertura foi medida com Vitest e o provedor V8.
 
@@ -247,7 +357,7 @@ Resultados:
 
 O projeto possui o arquivo `docs/coverage-badge.svg`, gerado a partir do relatório real de cobertura.
 
-### 9.3 Testes de ponta a ponta (E2E)
+### 11.3 Testes de ponta a ponta (E2E)
 
 Foi utilizado Playwright para verificar fluxos de utilização da aplicação.
 
@@ -260,7 +370,7 @@ Os quatro fluxos executados foram:
 
 Os quatro testes foram aprovados na execução registrada.
 
-### 9.4 Teste não funcional de carga
+### 11.4 Teste não funcional de carga
 
 Foi utilizado o K6 para avaliar o comportamento da aplicação sob carga.
 
@@ -289,11 +399,11 @@ O teste demonstrou que, nas condições avaliadas, as requisições foram conclu
 
 O script utilizado está localizado em `tests/non-functional/load-test.js`.
 
-### 9.5 Evidências de segurança
+### 11.5 Evidências de segurança
 
 Além do teste de carga, foram implementados testes unitários relacionados à segurança.
 
-As verificações realizadas incluem:
+As verificações incluem:
 
 - **Proteção de senhas:** utilização de `scrypt` com salt aleatório, verificando que a senha não é armazenada em texto puro.
 - **Validação de credenciais:** rejeição de senhas incorretas e respostas genéricas para credenciais inválidas.
@@ -304,7 +414,7 @@ As verificações realizadas incluem:
 
 Essas verificações são evidências de segurança realizadas por testes unitários. Não representam uma auditoria completa, um teste de invasão ou uma comprovação de ausência de vulnerabilidades.
 
-### 9.6 Integração contínua
+### 11.6 Integração contínua
 
 O projeto utiliza GitHub Actions para automatizar verificações no repositório.
 
@@ -321,7 +431,7 @@ Também existe um fluxo de execução dos testes E2E com Playwright.
 
 As execuções registradas do pipeline foram aprovadas.
 
-## 10. Uso de inteligência artificial
+## 12. Uso de inteligência artificial
 
 Ferramentas de inteligência artificial foram utilizadas como apoio durante o desenvolvimento do HelpDesk Pro.
 
@@ -338,7 +448,7 @@ A utilização da IA ocorreu como ferramenta de apoio. As decisões sobre implem
 
 Os resultados apresentados neste documento correspondem às evidências de execução e aos arquivos existentes no projeto, não a resultados presumidos pela ferramenta.
 
-## 11. Estrutura principal do projeto
+## 13. Estrutura principal do projeto
 
 ```text
 helpdesk-pro/
@@ -363,7 +473,7 @@ helpdesk-pro/
 └── package-lock.json
 ```
 
-## 12. Repositório
+## 14. Repositório
 
 O código-fonte, os arquivos de teste, a documentação e os fluxos de integração contínua estão disponíveis no GitHub:
 
