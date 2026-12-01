@@ -16,7 +16,7 @@ export default [
   },
   {
     // Servidor e scripts: rodam no Node.js
-    files: ['src/backend/**/*.js', 'src/shared/**/*.js', 'eslint.config.js', 'tests/**/*.js'],
+    files: ['src/backend/**/*.js', 'src/shared/**/*.js', 'scripts/**/*.js', 'eslint.config.js', 'vitest.config.js', 'tests/**/*.js'],
     languageOptions: { ecmaVersion: 'latest', sourceType: 'module', globals: globals.node },
   },
   {
